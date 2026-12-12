@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#19383c"><title>云游崇川 · 南通三维城市漫游</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main id="viewer">
+<canvas id="map" tabindex="0" aria-label="南通崇川三维场景，拖动旋转，滚轮缩放，右键拖动平移"></canvas>
+<div class="shade"></div>
+<header>
+ <div class="brand">
+  <svg width="58" height="48" viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M6 27a24 24 0 0 1 48-2M2 35q15-11 31-4t28 0M4 40q13-8 27-3t28 0M14 43q9-3 18 0t17 0"/>
+   <path d="M24 29v-4l-5-2 11-4 11 4-5 2v5M22 23h16M25 21v-3l-4-1 9-4 9 4-4 1v3M25 17h10M27 14v-2l-3-1 6-3 6 3-3 1v2M30 8V4M28 29v-3h4v3M8 28l7-6 6 5m20-1 6-5 10 7"/>
+  </svg>
+  <div><b>云游崇川</b><small>NANTONG &nbsp; / &nbsp; CHONGCHUAN</small></div>
+ </div>
+ <div class="tools">
+  <div id="light" class="glass" role="group" aria-label="光影时段">
+   <button data-sky="0"><i data-icon="sun"></i>晴昼</button><button data-sky="1"><i data-icon="dusk"></i>夕照</button><button data-sky="2"><i data-icon="moon"></i>夜景</button>
+  </div>
+  <button class="round glass" id="help" aria-label="使用说明与数据来源" title="使用说明与数据来源"><i data-icon="info"></i></button>
+  <button class="round glass" id="full" aria-label="全屏" title="全屏 F"><i data-icon="full"></i></button>
+ </div>
+</header>
+<div id="labels"></div>
+<aside id="rail">
+ <button id="north" aria-label="正北朝上" title="正北朝上" class="glass"><span>N</span><svg viewBox="0 0 28 30" width="27" height="28"><path d="M14 1 22 25 14 20 6 25Z" fill="#fff7e2"/><path d="M14 1 14 20 22 25Z" fill="#d5aa66"/></svg></button>
+ <div class="glass pair"><button aria-label="放大" id="plus" title="放大"><i data-icon="plus"></i></button><button aria-label="缩小" id="minus" title="缩小"><i data-icon="minus"></i></button></div>
+ <button class="round glass" id="home" aria-label="回到当前景点" title="重置视角 R"><i data-icon="home"></i></button>
+ <button class="round glass" id="pins" aria-label="地标标注" title="地标标注 L"><i data-icon="pin"></i></button>
+ <button class="round glass" id="mini" aria-label="区域地图" title="区域地图 M"><i data-icon="mini"></i></button>
+</aside>
+<section id="legend" aria-live="polite">
+ <div class="meta"><em id="index"></em><span></span><strong id="sector"></strong></div>
+ <h1 id="title"></h1>
+ <p id="caption"></p>
+</section>
+<div id="minimap" class="glass" hidden>
+ <div><b>崇川区</b><button id="closeMini" aria-label="收起地图"><i data-icon="close"></i></button></div>
+ <canvas width="480" height="480" id="overview" aria-label="点击地图定位"></canvas>
+ <small>点击地图移至对应位置</small><button id="wide">俯瞰濠河全景</button>
+</div>
+<div class="navwrap">
+ <nav class="glass" aria-label="漫游地标">
+  <div id="stops"></div>
+  <div class="divider"></div>
+  <button id="tour"><i data-icon="play"></i><span>自动漫游</span></button>
+ </nav>
+</div>
+<footer><div class="loc"><i data-icon="loc"></i><span id="geo"></span><span id="alt"></span></div><button id="credits">© OpenStreetMap · Overture Maps · Shi et al. <span>／ 数据说明</span></button></footer>
+<div id="hint" hidden></div>
+<dialog id="dialog">
+ <button id="exit" aria-label="关闭"><i data-icon="close"></i></button>
+ <div class="meta">NANTONG &nbsp; / &nbsp; 3D</div><h2>云游崇川</h2>
+ <p>沿濠河看老城，去唐闸寻访近代工业遗存，再越过五山，望向长江。点选底部地标飞往下一站，或开启自动漫游。</p>
+ <div class="key"><span>拖动 / 单指</span> 旋转与俯仰<span>右键拖动 / 双指移动</span> 平移<span>滚轮 / 双指捏合</span> 缩放<span>← →　/　空格</span> 切换景点 / 自动漫游<span>R　/　L　/　M</span> 复位 / 标注 / 区域地图<span>H　/　F</span> 隐藏界面 / 全屏</div>
+ <h3>地理数据与建模</h3>
+ <p id="scope"></p>
+ <p>水系、道路和建筑依据 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>、<a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps Foundation</a> 与 <a href="https://doi.org/10.5281/zenodo.8174931" target="_blank" rel="noopener">Qian Shi et al. (2023)</a>。五山地形取自 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen / AWS Terrain Tiles</a>（USGS SRTM、GMTED2010），模型使用 Three.js。地标细部、植被与光影为艺术化表达，数据可能有遗漏或偏差，仅供游览。</p>
+ <p><a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+ <button class="download" id="download">导出场景地理数据 · ODbL 1.0</button>
+</dialog>
+</main>
+<div class="loading" id="loading"><b>云游崇川</b><small id="loadmsg">正在展开江海画卷</small><span></span></div>
+<script src="vendor/three.min.js"></script>
+<script src="src/heritage.js"></script><script src="src/modern.js"></script><script src="src/tangzha.js"></script>
+<script src="src/streets.js"></script><script src="src/life.js"></script>
+<script src="src/world.js"></script>
+<!--DATA-->
+<script src="src/app.js"></script>
+</body></html>

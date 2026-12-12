@@ -1,0 +1,19 @@
+{
+  "name": "chongchuan-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "云游崇川 · An offline 3D tour of Chongchuan, Nantong",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node package.cjs",
+    "verify": "node build/verify.cjs",
+    "demo": "node build/demo.cjs",
+    "check:models": "node build/check-glb.cjs"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "5.3.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright-core": "1.63.0"
+  }
+}
