@@ -27,3 +27,4 @@ Thumbs.db
 /build/footprints/*.bin
 /build/footprints/*.pmtiles
 /build/footprints/*.json
+/data/

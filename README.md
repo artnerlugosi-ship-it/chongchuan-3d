@@ -16,8 +16,10 @@
 | [Chongchuan-demo.mp4][demo] | 60 秒中文操作演示，1920 × 1080，30 fps，配原创器乐《江潮入城》 |
 | [Chongchuan.glb][city] | 全景静态模型，276 个网格，1,590,420 个三角面。分组保留街区、桥面和地标，浏览器动态效果仅在交互版中提供 |
 | [Landmarks.zip][parts] | 8 组独立地标模型，均位于各自的本地原点，带法线和顶点色 |
+| [Chongchuan-data.zip][data] | 从源码运行所需的崇川场景数据、地表纹理和建筑轮廓。只体验漫游可跳过 |
 | [Cover.png](Cover.png) | 浏览器渲染的静态封面 |
 
+[data]: https://github.com/artnerlugosi-ship-it/chongchuan-3d/releases/download/v1.0.0/Chongchuan-data.zip
 [app]: https://github.com/artnerlugosi-ship-it/chongchuan-3d/releases/latest/download/Chongchuan.html
 [demo]: https://github.com/artnerlugosi-ship-it/chongchuan-3d/releases/latest/download/Chongchuan-demo.mp4
 [city]: https://github.com/artnerlugosi-ship-it/chongchuan-3d/releases/latest/download/Chongchuan.glb
@@ -50,15 +52,20 @@
 - 建筑底图使用 [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) 2026-11-18.0 Buildings。包括 OSM 和 [Qian Shi 等人的东亚建筑轮廓数据，2023](https://doi.org/10.5281/zenodo.8174931)，后者按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。裁剪、简化、去重、分区和高度推算见 [处理说明](build/footprints/SOURCES.md)。
 - Mapzen [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/)，2026 年 12 月 12 日读取。SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey. 详见 [Tilezen 地形署名](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)。
 - 造型和地理参考包括[文旅部濠河景区](https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=34861)、[南通市文峰塔介绍](https://en.nantong.gov.cn/2018-07/17/c_255965.htm)、[广教寺](https://www.ntfjw.com/nd.jsp?id=310)、[天宁寺](https://www.ntfjw.com/nd.jsp?id=311)、[南通钟楼和谯楼](https://zh.wikipedia.org/wiki/南通钟楼和谯楼)、[大生纱厂](https://m.zhangjianyanjiu.org/nd.jsp?id=437)、[电视塔](https://zh.wikipedia.org/wiki/南通电视塔)、[南通大剧院建筑设计](https://www.archdaily.cn/cn/1025713/nan-tong-da-ju-yuan-bei-jing-jian-yuan-plus-bao-luo-star-an-de-lu-plus-bo-si)、[南通体育场屋盖](https://www.taiyokogyo.com.cn/index.php/2024/08/23/nantong-stadium/)。所有地标为几何重建和近似表达。
-- Three.js r160 使用 [MIT 许可](vendor/three-LICENSE.txt)，已包含在源码及离线文件中。
+- [Three.js r160](https://github.com/mrdoob/three.js/releases/tag/r160) 使用 [MIT 许可](vendor/three-LICENSE.txt)，已包含在源码及离线文件中。
 
 ## 从源码运行
 
-用 Node.js 22 或更高版本在仓库根目录运行以下命令。构建离线网页无需安装 npm 依赖。
+仓库只保留源码、预览和离线渲染所需的小型运行库。处理后的崇川场景数据单独放在发行版中。无需下载江苏全省地图、原始瓦片或开发工具依赖包。
+
+克隆仓库后，在项目根目录执行以下命令。第一步使用 Python 3.10 或更高版本下载数据并校验 SHA-256。第二步用 Node.js 22 或更高版本生成网页，无需安装 npm 依赖。
 
 ```sh
+python build/fetch-data.py
 node package.cjs
 ```
+
+也可手动下载 [Chongchuan-data.zip][data]，将压缩包内的 `data/` 解压到与 `src/` 同级的位置，然后直接执行 `node package.cjs`。
 
 双击生成的 `Chongchuan.html` 即可漫游。开发时可执行 `python -m http.server 8030 --bind 127.0.0.1`，在浏览器打开 <http://127.0.0.1:8030/>。拆分版的 `index.html` 通过 HTTP 读取相对路径下的数据。
 
@@ -86,7 +93,7 @@ node build/export-city.cjs
 
 第一步生成独立地标和压缩包，后三步用于总模型。安装 npm 依赖后可运行 `node build/check-glb.cjs` 检查导出结果。
 
-**可选的数据更新**　运行版所需数据已打包，无需执行这些步骤。准备 Python 3.12+、osmium、Shapely 2、Pillow、NumPy、SciPy、opencv-python 和 requests。将江苏 OSM 提取文件保存为 build/jiangsu.osm.pbf，运行 `python build/extract.py` 与 `python build/terrain.py`。按 build/footprints/SOURCES.md 更新建筑数据，执行 `python build/bake.py` 和 `python build/lamps.py` 后重新打包。不要载入外部提供的 pickle 文件。更换数据版本后地标坐标和地形需重新核对。
+**可选的数据更新**　如使用发行版的数据包，可跳过这一步。准备 Python 3.12+、osmium、Shapely 2、Pillow、NumPy、SciPy、opencv-python 和 requests。将江苏 OSM 提取文件保存为 build/jiangsu.osm.pbf，运行 `python build/extract.py` 与 `python build/terrain.py`。按 build/footprints/SOURCES.md 更新建筑数据，执行 `python build/bake.py` 和 `python build/lamps.py` 后重新打包。不要载入外部提供的 pickle 文件。更换数据版本后地标坐标和地形需重新核对。
 
 ## 许可与署名
 
